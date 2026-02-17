@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Florencia Quiroz | Portfolio de Diseño</title>
+    
+    <!-- Meta tags para LinkedIn (Open Graph) -->
+    <meta property="og:title" content="Portfolio de Diseño | Florencia Quiroz">
+    <meta property="og:description" content="Estudiante de Diseño y Desarrollo de Producto en UNaB. Especialista en modelado 3D, fabricación y estrategia visual.">
+    <meta property="og:type" content="website">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- React y Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafd; color: #0f172a; overflow-x: hidden; }
+        .font-swirly { font-family: 'Great Vibes', cursive; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.4s ease-out forwards; }
+        .cursor-zoom-in { cursor: zoom-in; }
+        .cursor-zoom-out { cursor: zoom-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // --- UTILIDAD: Transformar links de Drive a Visualización Directa ---
+        const getDirectDriveLink = (url) => {
+            if (!url || typeof url !== 'string') return "";
+            if (url.includes("drive.google.com")) {
+                let id = "";
+                if (url.includes("/d/")) {
+                    id = url.split('/d/')[1]?.split('/')[0];
+                } else if (url.includes("id=")) {
+                    id = url.split('id=')[1]?.split('&')[0];
+                }
+                return id ? `https://lh3.googleusercontent.com/d/${id}` : url;
+            }
+            return url;
+        };
+
+        const CustomIcon = ({ name, size = 20, className = "" }) => {
+            const paths = {
+                User: <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" />,
+                ArrowLeft: <path d="M19 12H5 M12 19l-7-7 7-7" />,
+                Check: <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3" />,
+                Send: <path d="M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z" />,
+                Cpu: <g><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z M9 1v3 M15 1v3 M9 20v3 M15 20v3 M20 9h3 M20 15h3 M1 9h3 M1 15h3"/></g>,
+                Layers: <path d="M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5" />,
+                Award: <g><circle cx="12" cy="8" r="7" /><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" /></g>,
+                Phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 .81.7A2 2 0 0 1 22 16.92z" />,
+                Message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+                Pen: <path d="M12 19l7-7 3 3-7 7-3-3z M18 13l-1.5-7.5L2 2l3.5 14.5L13 18" />,
+                Printer: <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z" />,
+                Zap: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,
+                Linkedin: <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" />,
+                X: <path d="M18 6L6 18M6 6l12 12" />
+            };
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {paths[name] || <circle cx="12" cy="12" r="10" />}
+                </svg>
+            );
+        };
+
+        const ImageViewer = ({ src, onClose }) => {
+            if (!src) return null;
+            return (
+                <div className="fixed inset-0 z-[300] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out animate-in" onClick={onClose}>
+                    <button className="absolute top-6 right-6 text-white/50 hover:text-white transition-all"><CustomIcon name="X" size={40} /></button>
+                    <img src={src} className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl animate-in" alt="Ampliada" onClick={e => e.stopPropagation()} />
+                </div>
+            );
+        };
+
+        const ContactModal = ({ isOpen, onClose, profile, contactForm, setContactForm, handleFormSubmit }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in" onClick={onClose}>
+                    <div className="bg-white w-full max-w-xl rounded-[2.5rem] shadow-2xl overflow-hidden border border-blue-100 flex flex-col" onClick={e => e.stopPropagation()}>
+                        <div className="p-8 border-b border-blue-50 flex justify-between items-center bg-blue-50/30">
+                            <h3 className="text-2xl font-bold text-blue-900 font-swirly tracking-wide">Hablemos</h3>
+                            <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><CustomIcon name="X" size={24} /></button>
+                        </div>
+                        <form onSubmit={handleFormSubmit} className="p-8 space-y-4">
+                            <input required value={contactForm.name} onChange={e => setContactForm({...contactForm, name: e.target.value})} className="w-full bg-slate-50 p-4 rounded-xl outline-none focus:ring-1 ring-blue-200 border-none text-sm font-medium" placeholder="Tu nombre" />
+                            <input required value={contactForm.subject} onChange={e => setContactForm({...contactForm, subject: e.target.value})} className="w-full bg-slate-50 p-4 rounded-xl outline-none focus:ring-1 ring-blue-200 border-none text-sm font-medium" placeholder="Asunto" />
+                            <textarea required value={contactForm.message} onChange={e => setContactForm({...contactForm, message: e.target.value})} className="w-full bg-slate-50 p-4 rounded-xl outline-none focus:ring-1 ring-blue-200 border-none text-sm h-32 resize-none font-medium" placeholder="¿Cómo puedo ayudarte?" />
+                            <button type="submit" className="w-full py-4 bg-blue-900 text-white rounded-xl font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2 hover:bg-blue-950 transition-all shadow-lg">
+                                Enviar Mensaje <CustomIcon name="Send" size={14} />
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            const [view, setView] = useState('main');
+            const [selectedProjectId, setSelectedProjectId] = useState(null);
+            const [fullscreenImg, setFullscreenImg] = useState(null);
+            const [showContact, setShowContact] = useState(false);
+            const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
+
+            const profile = {
+                name: "Florencia Quiroz",
+                bio: "Estudiante de la tecnicatura en diseño y desarrollo de producto en UNaB, atravesando el último año de carrera para recibirme. Especialista en modelado 3D, fabricación y estrategia visual.",
+                email: "florencia.c.quiroz@gmail.com",
+                phone: "1150441189"
+            };
+
+            const projects = [
+                { 
+                    id: "ergonomica", 
+                    title: "Propuesta Ergonómica", 
+                    subtitle: "Estación Dental Portátil", 
+                    description: "Estación plegable para prácticas de prótesis dental que combina organización y ergonomía.", 
+                    longTitle: "Propuesta Ergonómica: Estación de Prácticas Dentales", 
+                    context: "Ergonomía - UNaB", 
+                    fullGoal: "Estación de trabajo portátil diseñada para facilitar el traslado y organización técnica. Incorpora superficie inclinada ergonómica, zonas acolchonadas para reducir tensión en muñecas y una materialidad pensada para la higiene constante en el tallado en cera.", 
+                    image: getDirectDriveLink("https://drive.google.com/file/d/16cx1V1iN6cDK70n__riF2-IIYeYCDELB/view?usp=sharing"), 
+                    extraImages: [
+                        getDirectDriveLink("https://drive.google.com/file/d/1QXRW97k8lp70Mf7cT8NWQMm3vVgtLt5V/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1ZSedbWj77EZzwyeFm5gcDUra2lg13Nxh/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1-blQAhG25AVTgWWY3neNZbRZ5UpMTniR/view?usp=drive_link")
+                    ], 
+                    year: "2025", category: "Ergonomía", result: "Aprobada (10)", role: "Estudiante", 
+                    contributions: ["Estructura plegable / Valija", "Superficie ergonómica", "Zonas acolchonadas de descanso", "Textura mate antirreflejo", "Organización técnica prolija"] 
+                },
+                { 
+                    id: "tecnologico", 
+                    title: "Rediseño Tecnológico", 
+                    subtitle: "Climatizador Peltier", 
+                    description: "Ingeniería inversa de un aire acondicionado portátil sustituyendo el sistema evaporativo.", 
+                    longTitle: "Rediseño Tecnológico de Aire Acondicionado Portátil", 
+                    context: "Tecnología y Producción II", 
+                    fullGoal: "Propuesta de innovación tecnológica mediante ingeniería inversa. Se realizó el modelado digital integral pieza por pieza para implementar un sistema de enfriamiento por celdas Peltier, optimizando la eficiencia térmica.", 
+                    image: getDirectDriveLink("https://drive.google.com/file/d/1UT3eQ2BJ84WB1-ZMKasAXnwX0ktuGr2j/view?usp=sharing"), 
+                    extraImages: [
+                        getDirectDriveLink("https://drive.google.com/file/d/1r6SAHq56VgD3EVWM3U8Z9i15qv8eSOmb/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1Zp94d1X_2mNA8u-k3Wty0DAEK-qSFNPl/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/115mmliawmYjv-3fiv18NBIfBc4XFnXky/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1tPP5jyMzWcoQU9f4RXyAwfJb-iO2S66k/view?usp=drive_link")
+                    ], 
+                    year: "2025", category: "Tecnología 2", result: "Aprobado (9)", role: "Estudiante", 
+                    contributions: ["Enfriamiento Termoeléctrico", "Modelado completo / Despiece", "Ingeniería inversa aplicada", "Optimización de flujo de aire", "Comparativa de eficiencia"] 
+                },
+                { 
+                    id: "estumo", 
+                    title: "Estumo - ES TÚ MOviliario", 
+                    subtitle: "Mobiliario Urbano", 
+                    description: "Diseño versátil para el campus UNaB con respaldo rotatorio y techo ajustable.", 
+                    longTitle: "Estumo – Mobiliario de Exterior Dinámico", 
+                    context: "Concurso de Diseño UNaB", 
+                    fullGoal: "Mobiliario pensado para el parque universitario que fomenta la apropiación del espacio por parte del alumno. Su respaldo rotatorio permite diversas posturas (asiento, mesa o apoyo isquiático) y su techo ajustable ofrece sombra personalizada.", 
+                    image: getDirectDriveLink("https://drive.google.com/file/d/1hKWro0StccHyHnPO97fQ-SheOPN_cFK3/view?usp=sharing"), 
+                    extraImages: [], 
+                    year: "2024", category: "Concurso de Diseño", result: "Participante", role: "Participante", 
+                    contributions: ["Respaldo rotatorio 180°", "Uso como apoyo isquiático", "Techo ajustable deslizante", "Hormigón y madera plástica", "Juego de palabras identitario"] 
+                },
+                { 
+                    id: "citrit", 
+                    title: "CitriT - Exprimidor Manual", 
+                    subtitle: "Rediseño Funcional", 
+                    description: "Reformulación de un producto cotidiano para optimizar su funcionalidad y experiencia de usuario.", 
+                    longTitle: "Citrit – Exprimidor Manual Rediseñado", 
+                    context: "Diseño Industrial I – Taller 1", 
+                    fullGoal: "Rediseño orientado a la ergonomía y la facilidad de uso. Se optimizó el agarre mediante un mango anatómico antideslizante y se implementó el sistema Easy Clean para una higiene rápida.", 
+                    image: getDirectDriveLink("https://drive.google.com/file/d/1xtDguX1_2uLXE3CAm2Yv74PCl-TLOnaW/view?usp=drive_link"), 
+                    extraImages: [
+                        getDirectDriveLink("https://drive.google.com/file/d/1Vj0gz9pzsRKWxXhhmZJ5UxLV8t87krf1/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1LRwWdHTXqerb-MCTK-kIQDP8_jKQlUZU/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1fppYHaW5piVHQFfSt7SGlAejPrKHlHRv/view?usp=drive_link"),
+                        getDirectDriveLink("https://drive.google.com/file/d/1J7z-E2i4SqeWUDwgoK1sOXAO4cbas36x/view?usp=drive_link")
+                    ], 
+                    year: "2023", category: "Taller 1", result: "Aprobado (10)", role: "Alumna", 
+                    contributions: ["Ergonomía anatómica", "Sistema Easy Clean", "Dientes trituradores mejorados", "Escala volumétrica integrada", "Materiales mixtos (Silicona/PLA)"] 
+                }
+            ];
+
+            // --- LÓGICA DE NAVEGACIÓN (Evita que el botón Atrás cierre la página) ---
+            useEffect(() => {
+                const handlePopState = (event) => {
+                    if (view !== 'main') {
+                        // Si no estamos en main, volvemos a main al presionar atrás
+                        setView('main');
+                    }
+                };
+                window.addEventListener('popstate', handlePopState);
+                return () => window.removeEventListener('popstate', handlePopState);
+            }, [view]);
+
+            const navigateTo = (newView, projId = null) => {
+                setView(newView);
+                setSelectedProjectId(projId);
+                // "Empujamos" un estado a la historia para que el botón atrás tenga a donde ir sin salir
+                window.history.pushState({ view: newView }, "");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const selectedProject = useMemo(() => projects.find(p => p.id === selectedProjectId), [selectedProjectId]);
+
+            const handleFormSubmit = (e) => {
+                e.preventDefault();
+                window.location.href = `mailto:${profile.email}?subject=Consulta&body=Hola Florencia...`;
+                setShowContact(false);
+            };
+
+            // --- VISTA CONOCIMIENTOS ---
+            if (view === 'skills') {
+                const skillsList = [
+                    { 
+                        title: "Modelado y Fabricación Digital", icon: "Cpu", 
+                        items: [
+                            "Rhinoceros 3D (Avanzado) & SolidWorks (Básico): Modelado técnico de piezas industrializables.",
+                            "Impresión 3D (Bambu Lab, Hellbot): Operación de maquinaria y mantenimiento básico preventivo.",
+                            "Corte y Grabado Láser: Manipulación de maquinaria y configuración experta de parámetros según material para corte y grabado.",
+                            "Maqueta de estudio y prototipado físico para validación formal y funcional."
+                        ] 
+                    },
+                    { 
+                        title: "Diseño, Estrategia y Comunicación", icon: "Layers", 
+                        items: [
+                            "Visualización: Manejo de programas como Keyshot para renders fotorrealistas y pruebas de materiales.",
+                            "Manejo de programas gráficos como Adobe Photoshop, Illustrator y Canva.",
+                            "Manejo y experiencia en fotografía (eventos y producto).",
+                            "Creación y lectura de planos normalizados para producción industrial.",
+                            "Análisis de Producto: Investigación y detección de problemáticas determinadas o rediseños."
+                        ] 
+                    }
+                ];
+
+                return (
+                    <div className="min-h-screen bg-white animate-in pb-32">
+                        <div className="max-w-5xl mx-auto px-6 py-10">
+                            <button onClick={() => setView('main')} className="flex items-center gap-2 text-slate-400 mb-8 hover:text-blue-700 transition-all font-bold uppercase text-xs tracking-widest"><CustomIcon name="ArrowLeft" size={18}/> Volver</button>
+                            <h1 className="text-4xl md:text-5xl font-bold text-blue-950 mb-4 font-swirly tracking-wide">Mis Conocimientos Técnicos</h1>
+                            <div className="h-1 w-20 bg-blue-100 rounded-full mb-12"></div>
+                            <div className="space-y-16">
+                                {skillsList.map((cat, idx) => (
+                                    <section key={idx} className="space-y-8 animate-in">
+                                        <div className="flex items-center gap-4 text-blue-900"><div className="p-3 bg-blue-50 rounded-2xl"><CustomIcon name={cat.icon} size={28}/></div><h2 className="text-2xl font-bold uppercase text-sm tracking-[0.2em]">{cat.title}</h2></div>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            {cat.items.map((item, i) => (
+                                                <div key={i} className="flex items-start gap-5 p-8 bg-slate-50/50 rounded-[2.5rem] border border-blue-50 hover:bg-white hover:shadow-xl transition-all duration-500 group">
+                                                    <div className="mt-1 p-1 bg-white rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors shadow-sm"><CustomIcon name="Check" size={14} /></div>
+                                                    <span className="text-base text-slate-600 font-medium leading-relaxed">{item}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </section>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'detail' && selectedProject) {
+                return (
+                    <div className="min-h-screen bg-white animate-in relative pb-32">
+                        <ImageViewer src={fullscreenImg} onClose={() => setFullscreenImg(null)} />
+                        <div className="max-w-5xl mx-auto px-6 py-10">
+                            <button onClick={() => setView('main')} className="flex items-center gap-2 text-slate-400 mb-8 hover:text-blue-700 transition-colors font-bold text-xs uppercase tracking-widest"><CustomIcon name="ArrowLeft" size={18}/> Volver</button>
+                            <h1 className="text-4xl font-bold text-blue-950 mb-2 leading-tight">{selectedProject.longTitle}</h1>
+                            <p className="text-blue-600 font-bold text-xs uppercase tracking-widest mb-8 bg-blue-50 inline-block px-3 py-1 rounded-full">{selectedProject.context}</p>
+                            
+                            <div className="rounded-[2.5rem] overflow-hidden shadow-2xl mb-12 aspect-video bg-slate-100 relative group border border-blue-50 cursor-zoom-in" onClick={() => setFullscreenImg(selectedProject.image)}>
+                                <img src={selectedProject.image} className="w-full h-full object-cover transition-transform group-hover:scale-105" onError={(e) => { e.target.src="https://via.placeholder.com/800x450?text=Cargando+desde+Drive..."; }} />
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
+                                <div className="lg:col-span-2 space-y-12">
+                                    <section><h2 className="text-2xl font-bold mb-6 text-slate-800 italic underline decoration-blue-100 decoration-4">Objetivo</h2><p className="text-xl text-slate-500 font-light leading-relaxed">{selectedProject.fullGoal}</p></section>
+                                    <section><h2 className="text-2xl font-bold mb-8 text-slate-800 tracking-tight">Aportes Técnicos</h2><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{selectedProject.contributions?.map((text, i) => (<div key={i} className="p-5 bg-blue-50/30 rounded-3xl border border-blue-100 flex gap-4 transition-all hover:bg-blue-50"><CustomIcon name="Check" size={18} className="text-blue-800 shrink-0"/><p className="text-sm text-slate-600 font-semibold leading-snug">{text}</p></div>))}</div></section>
+                                </div>
+                                <aside className="bg-slate-50 p-8 rounded-[2.5rem] border border-blue-100 h-fit space-y-6 shadow-sm">
+                                    <p className="text-[10px] font-black uppercase text-blue-800 tracking-widest">Ficha Técnica</p>
+                                    <div className="space-y-4">
+                                        <div className="flex justify-between border-b border-blue-100 pb-2"><span className="text-xs text-slate-400 font-bold uppercase">Año</span><span className="text-sm font-bold text-slate-700">{selectedProject.year}</span></div>
+                                        <div className="flex justify-between border-b border-blue-100 pb-2"><span className="text-xs text-slate-400 font-bold uppercase">Rol</span><span className="text-sm font-bold text-slate-700">{selectedProject.role}</span></div>
+                                        <div className="flex justify-between border-b border-blue-100 pb-2"><span className="text-xs text-slate-400 font-bold uppercase">Categoría</span><span className="text-sm font-bold text-slate-700">{selectedProject.category}</span></div>
+                                        <div className="flex justify-between"><span className="text-xs text-slate-400 font-bold uppercase">Resultado</span><span className="text-sm font-bold text-blue-600">{selectedProject.result}</span></div>
+                                    </div>
+                                    <button onClick={() => setShowContact(true)} className="w-full py-4 bg-blue-900 text-white rounded-2xl font-bold text-[10px] uppercase shadow-lg hover:bg-blue-950 transition-colors">Consultar</button>
+                                </aside>
+                            </div>
+                            
+                            <section className="pt-24 border-t border-slate-100 mt-20">
+                                <h2 className="text-3xl font-bold text-center mb-16 text-slate-800 font-swirly tracking-wide">Exploración Visual</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    {selectedProject.extraImages.map((img, i) => (
+                                        <div key={i} className="group relative rounded-[2.5rem] overflow-hidden shadow-lg border border-slate-100 aspect-square cursor-zoom-in" onClick={() => setFullscreenImg(img)}>
+                                            <img src={img} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onError={(e) => { e.target.src="https://via.placeholder.com/400x400?text=Link+de+Drive..."; }} />
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="animate-in">
+                    <ImageViewer src={fullscreenImg} onClose={() => setFullscreenImg(null)} />
+                    <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} profile={profile} contactForm={contactForm} setContactForm={setContactForm} handleFormSubmit={handleFormSubmit} />
+                    <a href="https://wa.me/541150441189" target="_blank" className="fixed bottom-8 right-8 z-[100] bg-green-500 text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-all flex items-center justify-center"><CustomIcon name="Phone" size={28} /></a>
+                    
+                    <section className="pt-20 pb-10 px-6 text-center relative overflow-hidden bg-white border-b border-blue-50">
+                        <div className="absolute top-20 -left-20 w-80 h-80 bg-blue-400/5 blur-[100px] rounded-full"></div>
+                        <div className="max-w-4xl mx-auto space-y-6">
+                            <div className="inline-block px-4 py-1.5 bg-blue-50 text-blue-800 rounded-full text-[10px] font-black uppercase border border-blue-100 tracking-widest animate-in">Portfolio Creativo</div>
+                            <h1 className="text-6xl md:text-7xl font-swirly text-blue-900 leading-tight py-2">{profile.name}</h1>
+                            <div className="bg-[#f8fafd] p-8 md:p-12 rounded-[3.5rem] border border-blue-50 shadow-sm space-y-8">
+                                <p className="text-lg md:text-xl text-slate-500 max-w-3xl mx-auto font-light leading-relaxed">{profile.bio}</p>
+                                <div className="flex flex-wrap justify-center gap-4">
+                                    <button onClick={() => document.getElementById('projects').scrollIntoView({behavior:'smooth'})} className="px-8 py-4 bg-blue-900 text-white rounded-2xl font-bold shadow-xl hover:bg-blue-950 transition-all text-sm tracking-wide">Ver Proyectos</button>
+                                    <button onClick={() => navigateTo('skills')} className="px-8 py-4 bg-white text-blue-900 border border-blue-100 rounded-2xl font-bold hover:bg-blue-50 transition-colors flex items-center gap-2 text-sm"><CustomIcon name="Award" size={18} /> Mis Conocimientos</button>
+                                    <button onClick={() => setShowContact(true)} className="px-8 py-4 bg-blue-50 text-blue-700 rounded-2xl font-bold hover:bg-blue-100 transition-colors flex items-center gap-2 text-sm border border-blue-100"><CustomIcon name="Message" size={18} /> Contactar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="projects" className="py-24 px-6 max-w-7xl mx-auto">
+                        <div className="text-center mb-16"><h2 className="text-3xl font-bold text-slate-800 tracking-tight underline decoration-blue-100 decoration-8 underline-offset-8">Proyectos Seleccionados</h2></div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                            {projects.map(p => (
+                                <div key={p.id} className="group cursor-pointer bg-white rounded-[3rem] overflow-hidden border border-blue-50 hover:shadow-2xl transition-all duration-500" onClick={() => navigateTo('detail', p.id)}>
+                                    <div className="aspect-[16/10] overflow-hidden relative">
+                                        <img src={p.image} className="w-full h-full object-cover transition-transform group-hover:scale-105" onError={(e) => { e.target.src="https://via.placeholder.com/800x450?text=Cargando+Imagen..."; }} />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-blue-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-all flex flex-col justify-end p-10 text-white"><p className="font-bold text-xl">{p.title}</p><p className="text-blue-300 text-[10px] font-bold uppercase tracking-widest mt-1 italic">Detalles Técnicos</p></div>
+                                    </div>
+                                    <div className="p-10 space-y-3 text-center md:text-left"><div className="flex justify-between items-center"><p className="font-bold text-2xl text-blue-950 leading-none">{p.title}</p><span className="text-[10px] font-black bg-blue-50 text-blue-600 px-2 py-1 rounded tracking-tighter uppercase">{p.year}</span></div><p className="text-slate-400 text-sm leading-relaxed font-light line-clamp-1">{p.subtitle}</p></div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                    <section className="py-24 bg-white text-center">
+                        <h2 className="text-xs font-black uppercase tracking-[0.4em] text-slate-300 mb-16 tracking-[0.5em]">Servicios Especializados</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-16 max-w-5xl mx-auto px-6">
+                            {[
+                                { icon: "Pen", t: "Diseño de Producto", d: "Conceptualización y desarrollo estratégico." },
+                                { icon: "Printer", t: "Impresión 3D", d: "Fabricación PLA y PET G con mantenimiento técnico." },
+                                { icon: "Zap", t: "Grabado & Corte Láser", d: "Manipulación de maquinaria y configuración de parámetros." }
+                            ].map((s, i) => (
+                                <div key={i} className="flex flex-col items-center gap-6 group"><div className="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center text-blue-900 group-hover:bg-blue-900 group-hover:text-white transition-all shadow-inner"><CustomIcon name={s.icon} size={32} /></div><div className="space-y-1"><p className="font-bold uppercase tracking-widest text-[10px] text-slate-800 tracking-tighter">{s.t}</p><p className="text-xs text-slate-400">{s.d}</p></div></div>
+                            ))}
+                        </div>
+                    </section>
+                    <footer className="py-20 text-center bg-blue-950 text-white">
+                        <div className="flex justify-center gap-6 mb-8">
+                            <a href="https://www.linkedin.com/in/florencia-quiroz-dis94/" target="_blank" className="p-3 bg-white/10 rounded-full hover:bg-white/20 transition-all">
+                                <CustomIcon name="Linkedin" size={24} className="text-white" />
+                            </a>
+                        </div>
+                        <h2 className="text-4xl font-swirly mb-4 tracking-wide">{profile.name}</h2>
+                        <p className="text-[10px] opacity-30 uppercase font-black tracking-[0.5em]">© 2024 • DISEÑADORA Y DESARROLLADORA DE PRODUCTO</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
